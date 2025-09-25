@@ -1,0 +1,25 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-50">
+    <app-sidebar (collapsedChange)="onSidebarCollapsedChange($event)"></app-sidebar>
+  </aside>
+
+  <!-- Main content -->
+  <div class="flex-1 transition-all duration-300 ease-in-out"
+       [class]="isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'">
+    <!-- Mobile header -->
+    <div class="lg:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+      <button
+        (click)="toggleMobileSidebar()"
+        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
+        <svg class="w-6 h-6 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <main class="p-4 md:p-6">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

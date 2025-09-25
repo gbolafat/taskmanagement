@@ -1,0 +1,1027 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Tasks</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-1">Manage and organize your tasks</p>
+    </div>
+    <button
+      (click)="openCreateModal()"
+      [disabled]="!canEditTask()"
+      class="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+      New Task
+    </button>
+  </div>
+
+  <!-- View Mode Toggle -->
+  <div class="flex items-center space-x-2">
+    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">View:</span>
+    <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+      <button
+        (click)="setViewMode('kanban')"
+        [class.active]="viewMode === 'kanban'"
+        class="px-3 py-1 text-sm font-medium rounded-md transition-colors duration-200"
+        [class]="viewMode === 'kanban' ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Kanban
+      </button>
+      <button
+        (click)="setViewMode('list')"
+        [class.active]="viewMode === 'list'"
+        class="px-3 py-1 text-sm font-medium rounded-md transition-colors duration-200"
+        [class]="viewMode === 'list' ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+        </svg>
+        List
+      </button>
+      <button
+        (click)="setViewMode('chart')"
+        [class.active]="viewMode === 'chart'"
+        class="px-3 py-1 text-sm font-medium rounded-md transition-colors duration-200"
+        [class]="viewMode === 'chart' ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'">
+        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Chart
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Search -->
+      <div class="lg:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search</label>
+        <input
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()"
+          type="text"
+          placeholder="Search tasks..."
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+      </div>
+
+      <!-- Status Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+        <select
+          [(ngModel)]="selectedStatus"
+          (change)="onFilterChange()"
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+          <option value="all">All Status</option>
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+
+      <!-- Category Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+        <select
+          [(ngModel)]="selectedCategory"
+          (change)="onFilterChange()"
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+          <option value="all">All Categories</option>
+          <option value="work">Work</option>
+          <option value="personal">Personal</option>
+          <option value="shopping">Shopping</option>
+          <option value="health">Health</option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+        <select
+          [(ngModel)]="selectedPriority"
+          (change)="onFilterChange()"
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+          <option value="all">All Priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanban Board -->
+  <div *ngIf="viewMode === 'kanban'" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+        Task Board ({{ filteredTasks.length }})
+      </h2>
+    </div>
+
+    <div class="p-6">
+      <!-- Kanban Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- To Do Column -->
+        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <div class="w-3 h-3 bg-gray-400 rounded-full mr-2"></div>
+              To Do
+              <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">({{ todoTasks.length }})</span>
+            </h3>
+            <button
+              *ngIf="canEditTask()"
+              (click)="openCreateModalWithStatus('todo')"
+              class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            cdkDropList
+            id="todo-column"
+            [cdkDropListData]="todoTasks"
+            [cdkDropListConnectedTo]="['in-progress-column', 'done-column']"
+            (cdkDropListDropped)="onTaskDrop($event)"
+            class="space-y-3 min-h-[300px]">
+            <div
+              *ngFor="let task of todoTasks"
+              cdkDrag
+              class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4 hover:shadow-md transition-shadow duration-200 cursor-move">
+              <div class="flex items-start justify-between mb-2">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white flex-1 truncate">{{ task.title }}</h4>
+                <span [class]="getPriorityClass(task.priority)" class="px-2 py-1 rounded-full text-xs font-medium capitalize ml-2">
+                  {{ task.priority }}
+                </span>
+              </div>
+
+              <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">{{ task.description }}</p>
+
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300 px-2 py-1 rounded-full capitalize">
+                  {{ task.category }}
+                </span>
+                <span *ngIf="task.dueDate">Due {{ formatDate(task.dueDate) }}</span>
+              </div>
+
+              <!-- Task Actions -->
+              <div class="flex items-center justify-end space-x-1 mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
+                <button
+                  (click)="openDetailsModal(task)"
+                  class="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+                  title="View details">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canEditTask(task)"
+                  (click)="openEditModal(task)"
+                  class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                  title="Edit task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canDeleteTask(task)"
+                  (click)="openDeleteModal(task)"
+                  class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200"
+                  title="Delete task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Drag Preview -->
+              <div *cdkDragPreview class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 p-4 rotate-3">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white">{{ task.title }}</h4>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="todoTasks.length === 0" class="text-center py-8 text-gray-400 dark:text-gray-500">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+              <p class="text-sm">No tasks to do</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+              In Progress
+              <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">({{ inProgressTasks.length }})</span>
+            </h3>
+            <button
+              *ngIf="canEditTask()"
+              (click)="openCreateModalWithStatus('in-progress')"
+              class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            cdkDropList
+            id="in-progress-column"
+            [cdkDropListData]="inProgressTasks"
+            [cdkDropListConnectedTo]="['todo-column', 'done-column']"
+            (cdkDropListDropped)="onTaskDrop($event)"
+            class="space-y-3 min-h-[300px]">
+            <div
+              *ngFor="let task of inProgressTasks"
+              cdkDrag
+              class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4 hover:shadow-md transition-shadow duration-200 cursor-move">
+              <div class="flex items-start justify-between mb-2">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white flex-1 truncate">{{ task.title }}</h4>
+                <span [class]="getPriorityClass(task.priority)" class="px-2 py-1 rounded-full text-xs font-medium capitalize ml-2">
+                  {{ task.priority }}
+                </span>
+              </div>
+
+              <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">{{ task.description }}</p>
+
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300 px-2 py-1 rounded-full capitalize">
+                  {{ task.category }}
+                </span>
+                <span *ngIf="task.dueDate">Due {{ formatDate(task.dueDate) }}</span>
+              </div>
+
+              <!-- Task Actions -->
+              <div class="flex items-center justify-end space-x-1 mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
+                <button
+                  (click)="openDetailsModal(task)"
+                  class="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+                  title="View details">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canEditTask(task)"
+                  (click)="openEditModal(task)"
+                  class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                  title="Edit task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canDeleteTask(task)"
+                  (click)="openDeleteModal(task)"
+                  class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200"
+                  title="Delete task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Drag Preview -->
+              <div *cdkDragPreview class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 p-4 rotate-3">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white">{{ task.title }}</h4>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="inProgressTasks.length === 0" class="text-center py-8 text-gray-400 dark:text-gray-500">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <p class="text-sm">No tasks in progress</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 min-h-[400px]">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+              Done
+              <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">({{ doneTasks.length }})</span>
+            </h3>
+            <button
+              *ngIf="canEditTask()"
+              (click)="openCreateModalWithStatus('done')"
+              class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            cdkDropList
+            id="done-column"
+            [cdkDropListData]="doneTasks"
+            [cdkDropListConnectedTo]="['todo-column', 'in-progress-column']"
+            (cdkDropListDropped)="onTaskDrop($event)"
+            class="space-y-3 min-h-[300px]">
+            <div
+              *ngFor="let task of doneTasks"
+              cdkDrag
+              class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4 hover:shadow-md transition-shadow duration-200 cursor-move">
+              <div class="flex items-start justify-between mb-2">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white flex-1 truncate">{{ task.title }}</h4>
+                <span [class]="getPriorityClass(task.priority)" class="px-2 py-1 rounded-full text-xs font-medium capitalize ml-2">
+                  {{ task.priority }}
+                </span>
+              </div>
+
+              <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">{{ task.description }}</p>
+
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300 px-2 py-1 rounded-full capitalize">
+                  {{ task.category }}
+                </span>
+                <span *ngIf="task.dueDate">Due {{ formatDate(task.dueDate) }}</span>
+              </div>
+
+              <!-- Task Actions -->
+              <div class="flex items-center justify-end space-x-1 mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
+                <button
+                  (click)="openDetailsModal(task)"
+                  class="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+                  title="View details">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canEditTask(task)"
+                  (click)="openEditModal(task)"
+                  class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                  title="Edit task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canDeleteTask(task)"
+                  (click)="openDeleteModal(task)"
+                  class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200"
+                  title="Delete task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Drag Preview -->
+              <div *cdkDragPreview class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 p-4 rotate-3">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white">{{ task.title }}</h4>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="doneTasks.length === 0" class="text-center py-8 text-gray-400 dark:text-gray-500">
+              <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <p class="text-sm">No completed tasks</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Board State -->
+      <div *ngIf="filteredTasks.length === 0" class="text-center py-12">
+        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No tasks found</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-4">
+          {{ searchTerm || selectedStatus !== 'all' || selectedCategory !== 'all' || selectedPriority !== 'all'
+             ? 'Try adjusting your filters or search terms.'
+             : 'Get started by creating your first task.' }}
+        </p>
+        <button
+          *ngIf="!searchTerm && selectedStatus === 'all' && selectedCategory === 'all' && selectedPriority === 'all'"
+          (click)="openCreateModal()"
+          [disabled]="!canEditTask()"
+          class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Create Task
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+        Task List ({{ filteredTasks.length }})
+      </h2>
+    </div>
+
+    <div class="overflow-x-auto max-w-full">
+      <table class="w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Task</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Priority</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Category</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Due Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tr *ngFor="let task of filteredTasks" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-white" [title]="task.title">{{ truncateText(task.title, 60) }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400" [title]="task.description">{{ truncateText(task.description, 60) }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [class]="getStatusClass(task.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                {{ task.status === 'in-progress' ? 'In Progress' : (task.status === 'todo' ? 'To Do' : 'Done') }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [class]="getPriorityClass(task.priority)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize">
+                {{ task.priority }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white capitalize" [title]="task.category">
+              {{ truncateText(task.category, 60) }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              {{ task.dueDate ? formatDate(task.dueDate) : 'No due date' }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <div class="flex items-center justify-end space-x-1">
+                <button
+                  (click)="openDetailsModal(task)"
+                  class="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+                  title="View details">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canEditTask(task)"
+                  (click)="openEditModal(task)"
+                  class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                  title="Edit task">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  *ngIf="canDeleteTask(task)"
+                  (click)="openDeleteModal(task)"
+                  class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200"
+                  title="Delete task">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="filteredTasks.length === 0" class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No tasks found</h3>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          {{ searchTerm || selectedStatus !== 'all' || selectedCategory !== 'all' || selectedPriority !== 'all' ? 'Try adjusting your filters.' : 'Get started by creating a new task.' }}
+        </p>
+        <div class="mt-6">
+          <button
+            *ngIf="!searchTerm && selectedStatus === 'all' && selectedCategory === 'all' && selectedPriority === 'all'"
+            (click)="openCreateModal()"
+            [disabled]="!canEditTask()"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Create Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart View -->
+  <div *ngIf="viewMode === 'chart'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Status Distribution -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Status Distribution</h3>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-gray-400 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">To Do</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ statusChartData.todo }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-gray-400 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (statusChartData.todo / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-blue-500 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">In Progress</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ statusChartData['in-progress'] }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (statusChartData['in-progress'] / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Done</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ statusChartData.done }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-green-500 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (statusChartData.done / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Distribution -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Priority Distribution</h3>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Low</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ priorityChartData.low }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-green-500 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (priorityChartData.low / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-yellow-500 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Medium</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ priorityChartData.medium }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-yellow-500 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (priorityChartData.medium / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-red-500 rounded-full mr-3"></div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">High</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ priorityChartData.high }}</div>
+            <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-red-500 h-2 rounded-full transition-all duration-300"
+                [style.width.%]="filteredTasks.length > 0 ? (priorityChartData.high / filteredTasks.length) * 100 : 0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 lg:col-span-2">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Category Distribution</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m8 0V8a2 2 0 01-2 2H8a2 2 0 01-2-2V6m8 0H8m0 0V4"></path>
+            </svg>
+          </div>
+          <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ categoryChartData.work }}</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Work</div>
+        </div>
+
+        <div class="text-center">
+          <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+          </div>
+          <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ categoryChartData.personal }}</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Personal</div>
+        </div>
+
+        <div class="text-center">
+          <div class="w-16 h-16 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-8 h-8 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5l2.5 5M17 13l-2.5 5M9.5 8h.01M9.5 12h.01M9.5 16h.01"></path>
+            </svg>
+          </div>
+          <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ categoryChartData.shopping }}</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Shopping</div>
+        </div>
+
+        <div class="text-center">
+          <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+          </div>
+          <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ categoryChartData.health }}</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400">Health</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Create Task Modal -->
+<div *ngIf="showCreateModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-6">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Create New Task</h2>
+
+      <form (ngSubmit)="createTask()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title *</label>
+          <input
+            [(ngModel)]="newTask.title"
+            name="title"
+            type="text"
+            required
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+          <textarea
+            [(ngModel)]="newTask.description"
+            name="description"
+            rows="3"
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+            <select
+              [(ngModel)]="newTask.status"
+              name="status"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+            <select
+              [(ngModel)]="newTask.priority"
+              name="priority"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+            <select
+              [(ngModel)]="newTask.category"
+              name="category"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="shopping">Shopping</option>
+              <option value="health">Health</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Due Date</label>
+            <input
+              [(ngModel)]="newTask.dueDate"
+              name="dueDate"
+              type="date"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+          </div>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-4">
+          <button
+            type="button"
+            (click)="closeCreateModal()"
+            class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+            Create Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div *ngIf="showEditModal && editingTask" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-6">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Edit Task</h2>
+
+      <form (ngSubmit)="updateTask()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title *</label>
+          <input
+            [(ngModel)]="editingTask.title"
+            name="editTitle"
+            type="text"
+            required
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+          <textarea
+            [(ngModel)]="editingTask.description"
+            name="editDescription"
+            rows="3"
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+            <select
+              [(ngModel)]="editingTask.status"
+              name="editStatus"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+            <select
+              [(ngModel)]="editingTask.priority"
+              name="editPriority"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+            <select
+              [(ngModel)]="editingTask.category"
+              name="editCategory"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="shopping">Shopping</option>
+              <option value="health">Health</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Due Date</label>
+            <input
+              [(ngModel)]="editingTask.dueDate"
+              name="editDueDate"
+              type="date"
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+          </div>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-4">
+          <button
+            type="button"
+            (click)="closeEditModal()"
+            class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+            Update Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Task Details Modal -->
+<div *ngIf="showDetailsModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeDetailsModal()"></div>
+
+    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+    <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+      <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="sm:flex sm:items-start">
+          <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+              Task Details
+            </h3>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Title</label>
+                <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ viewingTask?.title }}</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Description</label>
+                <p class="mt-1 text-sm text-gray-900 dark:text-white whitespace-pre-line line-clamp-4" [title]="viewingTask?.description || 'No description'">
+                  {{ viewingTask?.description || 'No description' }}
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Status</label>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mt-1"
+                        [ngClass]="getStatusClass(viewingTask?.status)">
+                    {{ viewingTask?.status === 'in-progress' ? 'In Progress' : (viewingTask?.status === 'todo' ? 'To Do' : 'Done') }}
+                  </span>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Priority</label>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mt-1"
+                        [ngClass]="getPriorityClass(viewingTask?.priority)">
+                    {{ viewingTask?.priority | titlecase }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Category</label>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white capitalize">{{ viewingTask?.category }}</p>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Due Date</label>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    {{ getFormattedDueDate(viewingTask) }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Created</label>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ viewingTask?.createdAt | date:'medium' }}</p>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Last Updated</label>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white">{{ viewingTask?.updatedAt | date:'medium' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+        <button
+          type="button"
+          (click)="closeDetailsModal()"
+          class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+          Close
+        </button>
+        <button
+          *ngIf="canEditTask(viewingTask)"
+          type="button"
+          (click)="openEditModal(viewingTask!); closeDetailsModal()"
+          class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+          Edit Task
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeDeleteModal()"></div>
+
+    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+    <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+      <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="sm:flex sm:items-start">
+          <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900 sm:mx-0 sm:h-10 sm:w-10">
+            <svg class="h-6 w-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+            </svg>
+          </div>
+          <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white" id="modal-title">
+              Delete Task
+            </h3>
+            <div class="mt-2">
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Are you sure you want to delete <span class="font-medium text-gray-900 dark:text-white">"{{ deletingTask?.title }}"</span>?
+                This action cannot be undone.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+        <button
+          type="button"
+          (click)="deleteTask()"
+          class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
+          Delete
+        </button>
+        <button
+          type="button"
+          (click)="closeDeleteModal()"
+          class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

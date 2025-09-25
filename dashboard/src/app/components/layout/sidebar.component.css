@@ -1,0 +1,4 @@
+/* Custom styles for sidebar animations */
+.rotate-180 {
+  transform: rotate(180deg);
+}
